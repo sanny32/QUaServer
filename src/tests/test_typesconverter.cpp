@@ -13,6 +13,7 @@ private slots:
     void initTestCase();
     void utf8StringConversions_data();
     void utf8StringConversions();
+    void nativeFloatingPointEncoding();
     void scalarRoundTrip_data();
     void scalarRoundTrip();
     void statusCodeIsReadAsNumber();
@@ -76,6 +77,19 @@ void TestTypesConverter::utf8StringConversions()
     id.identifierType = UA_NODEIDTYPE_STRING;
     id.identifier.string = string;
     QCOMPARE(QUaTypesConverter::nodeIdToQString(id), QStringLiteral("ns=2;s=") + text);
+}
+
+///
+/// \brief Checks that open62541 can copy floating-point arrays directly on Apple Silicon.
+///
+void TestTypesConverter::nativeFloatingPointEncoding()
+{
+#if defined(Q_OS_MACOS) && defined(Q_PROCESSOR_ARM_64)
+    QVERIFY(UA_TYPES[UA_TYPES_FLOAT].overlayable);
+    QVERIFY(UA_TYPES[UA_TYPES_DOUBLE].overlayable);
+#else
+    QSKIP("Requires macOS on ARM64");
+#endif
 }
 
 void TestTypesConverter::scalarRoundTrip_data()

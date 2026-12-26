@@ -1,0 +1,13 @@
+diff --git a/include/open62541/config.h.in b/include/open62541/config.h.in
+index 8d66633..15966c5 100644
+--- a/include/open62541/config.h.in
++++ b/include/open62541/config.h.in
+@@ -716,6 +716,8 @@ UA_STATIC_ASSERT(sizeof(bool) == 1, cannot_overlay_integers_with_large_bool);
+ # define UA_FLOAT_LITTLE_ENDIAN 1
+ #elif defined(__i386__) || defined(__x86_64__) || defined(__amd64__)
+ # define UA_FLOAT_LITTLE_ENDIAN 1
++#elif defined(__APPLE__) && defined(__aarch64__) && UA_LITTLE_ENDIAN
++# define UA_FLOAT_LITTLE_ENDIAN 1
+ #elif defined(__FLOAT_WORD_ORDER__) && defined(__ORDER_LITTLE_ENDIAN__) && \
+     (__FLOAT_WORD_ORDER__ == __ORDER_LITTLE_ENDIAN__) /* Defined only in GCC */
+ # define UA_FLOAT_LITTLE_ENDIAN 1
