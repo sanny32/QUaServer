@@ -1262,7 +1262,7 @@ QVariant uaVariantToQVariant(const UA_Variant & uaVariant, const ArrayType& arrT
 		if(index == UA_TYPES_NODEID)
 			return uaVariantToQVariantScalar<QUaNodeId, UA_NodeId>(uaVariant, QMetaType_NodeId);
 		if(index == UA_TYPES_STATUSCODE)
-			return uaVariantToQVariantScalar<quint32, UA_StatusCode>(uaVariant, QMetaType_StatusCode);
+			return uaVariantToQVariantScalar<QUaStatusCode, UA_StatusCode>(uaVariant, QMetaType_StatusCode);
 		if(index == UA_TYPES_QUALIFIEDNAME)
 			return uaVariantToQVariantScalar<QUaQualifiedName, UA_QualifiedName>(uaVariant, QMetaType_QualifiedName);
 		if(index == UA_TYPES_LOCALIZEDTEXT)
@@ -1505,6 +1505,12 @@ template<typename TARGETTYPE, typename UATYPE>
 TARGETTYPE uaVariantToQVariantScalar(const UATYPE * data)
 {
 	return *reinterpret_cast<const TARGETTYPE *>(data);
+}
+// specialization (QUaStatusCode)
+template<>
+QUaStatusCode uaVariantToQVariantScalar<QUaStatusCode, UA_StatusCode>(const UA_StatusCode *data)
+{
+	return QUaStatusCode(*data);
 }
 // specialization (QString)
 template<>

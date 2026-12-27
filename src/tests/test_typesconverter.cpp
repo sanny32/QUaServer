@@ -16,7 +16,7 @@ private slots:
     void nativeFloatingPointEncoding();
     void scalarRoundTrip_data();
     void scalarRoundTrip();
-    void statusCodeIsReadAsNumber();
+    void statusCodePreservesTypeAndValue();
     void byteArrayMapsToByteString();
     void builtInSubtypeIsReadAsBuiltInType();
     void listRoundTrip();
@@ -146,7 +146,7 @@ void TestTypesConverter::scalarRoundTrip()
 ///
 /// \brief Regression: a QUaStatusCode lost its value (became Good) when converted to a UA variant.
 ///
-void TestTypesConverter::statusCodeIsReadAsNumber()
+void TestTypesConverter::statusCodePreservesTypeAndValue()
 {
     UA_Variant uaValue = QUaTypesConverter::uaVariantFromQVariant(
         QVariant::fromValue(QUaStatusCode(UA_STATUSCODE_BADNOTFOUND)));
@@ -155,6 +155,7 @@ void TestTypesConverter::statusCodeIsReadAsNumber()
     UA_Variant_clear(&uaValue);
 
     QCOMPARE(type, &UA_TYPES[UA_TYPES_STATUSCODE]);
+    QCOMPARE(back.metaType(), QMetaType::fromType<QUaStatusCode>());
     QCOMPARE(back.toUInt(), UA_STATUSCODE_BADNOTFOUND);
 }
 

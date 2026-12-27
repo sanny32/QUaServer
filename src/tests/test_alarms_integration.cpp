@@ -646,12 +646,14 @@ void TestAlarmsIntegration::getGroupMembershipsListsAlarmGroups()
 ///
 void TestAlarmsIntegration::cloneKeepsOperatorStates()
 {
+    _alarm->setQuality(QUaStatusCode(UA_STATUSCODE_BADNOTFOUND));
     _alarm->setSuppressionSupported(true);
     _alarm->setSuppressed(true);
 
     auto *clone = qobject_cast<QUaOffNormalAlarm *>(_alarm->cloneNode(_sensor, QStringLiteral("clone")));
 
     QVERIFY(clone);
+    QCOMPARE(static_cast<UA_StatusCode>(clone->quality()), UA_STATUSCODE_BADNOTFOUND);
     QVERIFY(clone->suppressionSupported());
     QVERIFY(clone->suppressed());
     QVERIFY(clone->suppressedOrShelve());
