@@ -1,6 +1,7 @@
 # QUaServer
 
 [![Test CI](https://github.com/sanny32/QUaServer/actions/workflows/build-test.yml/badge.svg)](https://github.com/sanny32/QUaServer/actions/workflows/build-test.yml)
+[![Latest release](https://img.shields.io/github/v/release/sanny32/QUaServer?label=version&color=blue)](https://github.com/sanny32/QUaServer/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A [Qt](https://www.qt.io/) based C++ library that wraps the [open62541](https://open62541.org/) library and provides an object-oriented API for OPC UA servers.
