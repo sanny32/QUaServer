@@ -85,6 +85,8 @@ void TestTypesConverter::utf8StringConversions()
 void TestTypesConverter::nativeFloatingPointEncoding()
 {
 #if defined(Q_OS_MACOS) && defined(Q_PROCESSOR_ARM_64)
+    // Check both the consumer's headers and the linked library.
+    QVERIFY(UA_BINARY_OVERLAYABLE_FLOAT);
     QVERIFY(UA_TYPES[UA_TYPES_FLOAT].overlayable);
     QVERIFY(UA_TYPES[UA_TYPES_DOUBLE].overlayable);
 #else

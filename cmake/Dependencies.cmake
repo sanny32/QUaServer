@@ -108,8 +108,19 @@ FetchContent_Declare(open62541
     GIT_SHALLOW    TRUE
     # the submodules serve disabled features, except ua-nodeset which is fetched separately
     GIT_SUBMODULES ""
-    PATCH_COMMAND ${CMAKE_COMMAND} -P ${CMAKE_CURRENT_LIST_DIR}/patches/apply.cmake
+    PATCH_COMMAND  ${CMAKE_COMMAND}
+                   "-DPATCHES=${CMAKE_CURRENT_LIST_DIR}/patches/open62541-numeric-listen-address.patch"
+                   -P ${CMAKE_CURRENT_LIST_DIR}/patches/apply.cmake
 )
 FetchContent_MakeAvailable(open62541)
+
+# Apple Clang omits the floating-point word order macros on ARM64.
+# Keep both object libraries and consumers of the public headers in sync.
+if(APPLE AND CMAKE_C_BYTE_ORDER STREQUAL "LITTLE_ENDIAN")
+    target_compile_definitions(open62541-object PRIVATE UA_FLOAT_LITTLE_ENDIAN=1)
+    target_compile_definitions(open62541-plugins PRIVATE UA_FLOAT_LITTLE_ENDIAN=1)
+    target_compile_definitions(open62541 INTERFACE UA_FLOAT_LITTLE_ENDIAN=1)
+endif()
+
 # open62541 is linked into QUaServer, so a host project's install must not ship its headers and library
 set_property(DIRECTORY ${open62541_SOURCE_DIR} PROPERTY EXCLUDE_FROM_ALL TRUE)
