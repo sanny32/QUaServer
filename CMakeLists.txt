@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
 
 project(QUaServer
-    VERSION 2.0.0
+    VERSION 2.0.1
     DESCRIPTION "Qt C++ wrapper for the open62541 OPC UA server library"
     LANGUAGES C CXX
 )
