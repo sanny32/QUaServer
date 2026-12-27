@@ -182,20 +182,24 @@ private slots:
     void initTestCase();
     void init();
     void cleanup();
+    void emptyUrlRegistersNowhere();
+    void unreachableDiscoveryServerFails();
 
+    void rejectsUnsecuredRegistration();
+#ifdef UA_ENABLE_ENCRYPTION
     void registersAtDiscoveryServer();
     void stopRemovesRegistration();
     void renewsRegistration();
-    void emptyUrlRegistersNowhere();
-    void unreachableDiscoveryServerFails();
     void restartRegistersAgain();
-#ifdef UA_ENABLE_ENCRYPTION
     void encryptedRegistrationChecksTrust_data();
     void encryptedRegistrationChecksTrust();
     void registersAtExternalDiscoveryServer();
 #endif // UA_ENABLE_ENCRYPTION
 
 private:
+#ifdef UA_ENABLE_ENCRYPTION
+    bool startSecureDiscovery();
+#endif
     QUaServer *_server = nullptr;
     DiscoveryServer *_lds = nullptr;
 };
@@ -222,12 +226,34 @@ void TestDiscoveryIntegration::cleanup()
     _lds = nullptr;
 }
 
+void TestDiscoveryIntegration::rejectsUnsecuredRegistration()
+{
+    QVERIFY(_lds->start());
+    _server->setDiscoveryServerUrl(_lds->url());
+    QSignalSpy spy(_server, &QUaServer::discoveryRegistrationFinished);
+    QVERIFY(TestServer::start(*_server));
+
+    QVERIFY(spy.wait(kWaitMs));
+    QCOMPARE(static_cast<UA_StatusCode>(statusOf(spy.first())), UA_STATUSCODE_BADSECURITYMODEINSUFFICIENT);
+    QVERIFY(_lds->registeredServers().isEmpty());
+}
+
+#ifdef UA_ENABLE_ENCRYPTION
+bool TestDiscoveryIntegration::startSecureDiscovery()
+{
+    _server->setCertificate(readFile(QStringLiteral("server.crt.der"), false));
+    _server->setPrivateKey(readFile(QStringLiteral("server.key.der"), false));
+    _server->setApplicationUri(QStringLiteral("urn:unconfigured:application"));
+    return _lds->start(readFile(QStringLiteral("client.crt.der")), readFile(QStringLiteral("client.key.der")),
+                       QStringLiteral("urn:quaserver:test:client"));
+}
+
 ///
 /// \brief start() registers the server online with its application URI and discovery URLs.
 ///
 void TestDiscoveryIntegration::registersAtDiscoveryServer()
 {
-    QVERIFY(_lds->start());
+    QVERIFY(startSecureDiscovery());
     _server->setDiscoveryServerUrl(_lds->url());
     QSignalSpy spy(_server, &QUaServer::discoveryRegistrationFinished);
     QVERIFY(TestServer::start(*_server));
@@ -245,7 +271,7 @@ void TestDiscoveryIntegration::registersAtDiscoveryServer()
 ///
 void TestDiscoveryIntegration::stopRemovesRegistration()
 {
-    QVERIFY(_lds->start());
+    QVERIFY(startSecureDiscovery());
     _server->setDiscoveryServerUrl(_lds->url());
     QSignalSpy spy(_server, &QUaServer::discoveryRegistrationFinished);
     QVERIFY(TestServer::start(*_server));
@@ -266,7 +292,7 @@ void TestDiscoveryIntegration::stopRemovesRegistration()
 ///
 void TestDiscoveryIntegration::renewsRegistration()
 {
-    QVERIFY(_lds->start());
+    QVERIFY(startSecureDiscovery());
     _server->setDiscoveryServerUrl(_lds->url());
     _server->setDiscoveryRegistrationInterval(200);
     QSignalSpy spy(_server, &QUaServer::discoveryRegistrationFinished);
@@ -279,6 +305,8 @@ void TestDiscoveryIntegration::renewsRegistration()
         QCOMPARE(statusOf(arguments), QUaStatus::Good);
     }
 }
+
+#endif // UA_ENABLE_ENCRYPTION
 
 ///
 /// \brief Without a discovery server URL nothing is registered or unregistered.
@@ -316,12 +344,13 @@ void TestDiscoveryIntegration::unreachableDiscoveryServerFails()
     QVERIFY(statusOf(spy.at(1)) != QUaStatus::Good);
 }
 
+#ifdef UA_ENABLE_ENCRYPTION
 ///
 /// \brief A restarted server registers at the URL set while it was stopped.
 ///
 void TestDiscoveryIntegration::restartRegistersAgain()
 {
-    QVERIFY(_lds->start());
+    QVERIFY(startSecureDiscovery());
     QSignalSpy spy(_server, &QUaServer::discoveryRegistrationFinished);
     QVERIFY(TestServer::start(*_server));
     _server->stop();
@@ -334,7 +363,6 @@ void TestDiscoveryIntegration::restartRegistersAgain()
     QCOMPARE(_lds->registeredServers().count(), 1);
 }
 
-#ifdef UA_ENABLE_ENCRYPTION
 void TestDiscoveryIntegration::encryptedRegistrationChecksTrust_data()
 {
     QTest::addColumn<QByteArray>("ldsCertificate");
