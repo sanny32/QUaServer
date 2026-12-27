@@ -1,6 +1,7 @@
 name: Build and Test
 
 on:
+  pull_request:
   push:
     branches: [master]
     paths:
@@ -8,7 +9,7 @@ on:
       - 'cmake/**'
       - 'src/**'
       - 'examples/**'
-      - '.github/workflows/test-ci.yml'
+      - '.github/workflows/build-test.yml'
       - '!**/*.md'
 
 concurrency:
